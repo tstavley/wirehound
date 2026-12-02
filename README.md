@@ -62,11 +62,11 @@ http://127.0.0.1:8080.
 ## Status
 
 - The software, screensaver and case are in daily use on a Pi 4B with the Waveshare 4.3" DSI.
-  AutoTest, Ping/TCP, iPerf and Blink Port are tested against UniFi switches.
+  AutoTest, Ping/TCP, iPerf and Blink Port are tested against UniFi switches, and against a
+  Cisco switch in a working production network.
 - **The wiremap boards are not yet tested in hardware.** The PCB design passes DRC, but treat
   Rev 1 as a first spin.
-- LLDP/CDP parsing is unit-tested against Cisco-style samples (`software/tests/`). It hasn't been
-  checked against a real Cisco switch yet.
+- LLDP/CDP parsing is also unit-tested against Cisco-style samples (`software/tests/`).
 - Internally the code and services are still called `netprobe` (the project's working name).
 
 ## Tools used
