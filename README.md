@@ -10,9 +10,9 @@ instrument, and has no connection to any test-equipment maker.
 
 ![The WireHound logo inlaid in the case front](case/v4_integrated/preview/label_closeup.png)
 
-| Back of the case (fan grille) | Wiremap board (assembled by PCBWay) |
+| Case front (shown without the screen) | Wiremap board (assembled by PCBWay) |
 |---|---|
-| ![Back of the case](case/v4_integrated/preview/front.png) | ![Wiremap PCB render](hardware/wiremap/pcb/Rev%201/renders/netprobe_wiremap_iso.png) |
+| ![Case front, screen not fitted](case/v4_integrated/preview/front.png) | ![Wiremap PCB render](hardware/wiremap/pcb/Rev%201/renders/netprobe_wiremap_iso.png) |
 
 ## What it does
 
