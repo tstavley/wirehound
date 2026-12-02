@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh the NetProbe stats wallpaper every 30 s (base picture changes hourly)
+
+[Timer]
+OnStartupSec=20s
+OnUnitActiveSec=30s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

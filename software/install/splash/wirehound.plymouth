@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=wirehound
+Description=WireHound LT-1 boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/wirehound
+ScriptFile=/usr/share/plymouth/themes/wirehound/wirehound.script

@@ -1,0 +1,440 @@
+<title>NetProbe Build Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: workshop instruction sheet - one step per band, picture beside the words, stacking on a phone */
+:root {
+  --bg: #eef1f4;
+  --surface: #ffffff;
+  --ink: #161a1f;
+  --muted: #5b6672;
+  --line: #d5dbe1;
+  --plate: #f8f8f8;          /* the renders' own background */
+  --accent: #d9681b;         /* the orange PETG of the back plate */
+  --accent-ink: #ffffff;
+  --warn: #c8233a;
+  --warn-bg: #fde8eb;
+  --ok: #1f8a4c;
+  --pin-sig: #1f8a4c;
+  --pin-i2c: #2f62c9;
+  --pin-3v3: #d9681b;
+  --pin-5v: #c8233a;
+  --pin-gnd: #161a1f;
+  --pin-off: #c4ccd4;
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101317; --surface: #181c21; --ink: #e8ecf0; --muted: #98a3ae; --line: #2b323a;
+    --plate: #f8f8f8; --accent: #f08a3c; --accent-ink: #111; --warn: #ff6b7f; --warn-bg: #3a1a20;
+    --ok: #4cc685; --pin-sig: #4cc685; --pin-i2c: #6f9cff; --pin-3v3: #f08a3c; --pin-5v: #ff6b7f;
+    --pin-gnd: #e8ecf0; --pin-off: #3a434d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101317; --surface: #181c21; --ink: #e8ecf0; --muted: #98a3ae; --line: #2b323a;
+  --plate: #f8f8f8; --accent: #f08a3c; --accent-ink: #111; --warn: #ff6b7f; --warn-bg: #3a1a20;
+  --ok: #4cc685; --pin-sig: #4cc685; --pin-i2c: #6f9cff; --pin-3v3: #f08a3c; --pin-5v: #ff6b7f;
+  --pin-gnd: #e8ecf0; --pin-off: #3a434d; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.55; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 64px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+h3 { font-size: 1.55rem; }
+p { margin: 0; }
+.eyebrow { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.mono { font-family: var(--mono); font-size: 0.9em; }
+
+header.top { display: grid; gap: 10px; padding-bottom: 22px; border-bottom: 3px solid var(--ink); }
+header.top .lede { color: var(--muted); max-width: 62ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+.progress { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.bar { flex: 1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; max-width: 360px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+#progressText { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+
+section.block { margin-top: 40px; display: grid; gap: 16px; }
+
+/* parts */
+.parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.group { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+.group h3 { font-size: 1.2rem; }
+.check { display: grid; grid-template-columns: auto 3.2ch 1fr; gap: 10px; align-items: baseline; cursor: pointer; padding: 3px 0; }
+.check input { accent-color: var(--accent); width: 18px; height: 18px; transform: translateY(3px); }
+.check .qty { font-family: var(--mono); font-weight: 500; font-size: 0.88rem; text-align: right; font-variant-numeric: tabular-nums; }
+.check small { display: block; color: var(--muted); font-size: 0.85rem; line-height: 1.35; }
+.check:has(input:checked) .name { text-decoration: line-through; color: var(--muted); }
+
+/* steps */
+.phase { margin-top: 44px; display: flex; align-items: baseline; gap: 14px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.phase h2 { font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.phase span { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+article.step { margin-top: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+article.step.done { border-color: var(--ok); }
+.shot { background: var(--plate); display: grid; place-items: center; min-height: 220px; }
+.shot img { width: 100%; height: auto; display: block; }
+.shot.pair { grid-template-columns: 1fr 1fr; }
+.body { padding: 20px 22px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.num { display: flex; align-items: center; gap: 12px; }
+.num b { font-family: var(--display); font-size: 2.6rem; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; min-width: 1.4ch; }
+.body ol, .body ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.need { font-size: 0.9rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; }
+.need b { color: var(--ink); font-weight: 600; }
+.warn { background: var(--warn-bg); border-left: 4px solid var(--warn); padding: 10px 12px; border-radius: 4px; font-size: 0.95rem; }
+.warn strong { color: var(--warn); }
+.tip { border-left: 4px solid var(--accent); padding: 4px 12px; font-size: 0.95rem; color: var(--muted); }
+.donebox { display: inline-flex; gap: 8px; align-items: center; font-family: var(--mono); font-size: 0.8rem; color: var(--muted); cursor: pointer; justify-self: start; border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; }
+.donebox input { accent-color: var(--ok); }
+article.step.done .donebox { color: var(--ok); border-color: var(--ok); }
+
+/* GPIO diagram */
+.gpio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding: 20px 22px; border-top: 1px solid var(--line); grid-column: 1 / -1; }
+.gpio-svg { overflow-x: auto; }
+.gpio-svg svg { display: block; max-width: 100%; height: auto; }
+table.pins { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+table.pins th, table.pins td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+table.pins th { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; }
+table.pins td:nth-child(2) { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 500; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+
+.checks { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.checks th, .checks td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.checks th { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; }
+.checks code { font-family: var(--mono); font-size: 0.85rem; }
+.tablewrap { overflow-x: auto; }
+footer { margin-top: 48px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 14px; }
+
+@media (max-width: 760px) {
+  article.step { grid-template-columns: 1fr; }
+  .gpio { grid-template-columns: 1fr; }
+  body { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">WireHound v4 · case Rev 8 · build guide</span>
+    <h1>NetProbe Build Guide</h1>
+    <p class="lede">Putting the Pi 4B, the 4.3" screen and the wiremap board into the printed case, in the order that works. Each step has a picture from the case model. Tick steps off as you go; your ticks stay in this browser.</p>
+    <div class="meta"><span>Case 73 × 154 × 44 mm</span><span>11 steps</span><span>About 1 hour, plus printing</span></div>
+    <div class="progress"><div class="bar"><i id="bar"></i></div><span id="progressText">0 of 11 steps done</span></div>
+  </header>
+
+  <section class="block" aria-labelledby="parts-h">
+    <div><span class="eyebrow">Before you start</span><h2 id="parts-h">Parts</h2></div>
+    <div class="parts">
+      <div class="group">
+        <h3>Boards and screen</h3>
+        <label class="check"><input type="checkbox" id="p-pi"><span class="qty">1</span><span class="name">Raspberry Pi 4B + SD card</span></label>
+        <label class="check"><input type="checkbox" id="p-lcd"><span class="qty">1</span><span class="name">Waveshare 4.3" DSI LCD<small>with its DSI ribbon. The Pi mounts on the standoffs built into the screen. The 4 loose 25 mm male-female standoffs in its box go between the Pi and the back plate; the 5 mm ones aren't used</small></span></label>
+        <label class="check"><input type="checkbox" id="p-wm"><span class="qty">1</span><span class="name">Wiremap board (PCBWay)<small>60 × 34 mm, arrives assembled</small></span></label>
+        <label class="check"><input type="checkbox" id="p-rm"><span class="qty">1</span><span class="name">Wiremap remote (PCBWay)<small>30 × 28 mm, arrives assembled</small></span></label>
+      </div>
+      <div class="group">
+        <h3>Printed in PETG</h3>
+        <label class="check"><input type="checkbox" id="p-front"><span class="qty">1</span><span class="name">Front shell<small class="mono">Rev 8/integrated_front.stl</small></span></label>
+        <label class="check"><input type="checkbox" id="p-text"><span class="qty">1</span><span class="name">Lettering (second colour)<small class="mono">Rev 8/integrated_front_text.stl</small></span></label>
+        <label class="check"><input type="checkbox" id="p-back"><span class="qty">1</span><span class="name">Back plate<small class="mono">Rev 8/integrated_back.stl</small></span></label>
+        <label class="check"><input type="checkbox" id="p-rbox"><span class="qty">1</span><span class="name">Remote box + lid<small class="mono">wiremap_remote_box / _lid.stl</small></span></label>
+      </div>
+      <div class="group">
+        <h3>Screws and hardware</h3>
+        <label class="check"><input type="checkbox" id="p-ins"><span class="qty">4</span><span class="name">M2.5 heat-set inserts<small>~3.5 mm across, 4–5 mm long</small></span></label>
+        <label class="check"><input type="checkbox" id="p-cs"><span class="qty">8</span><span class="name">M2.5 × 6 mm flat-head screws<small>countersunk, for the back plate</small></span></label>
+        <label class="check"><input type="checkbox" id="p-pan"><span class="qty">6</span><span class="name">M2.5 × 6 mm pan-head screws<small>4 for the wiremap board, 2 for the remote</small></span></label>
+        <label class="check"><input type="checkbox" id="p-m3"><span class="qty">4</span><span class="name">M3 × 14 mm screws + nuts<small>for the fan (10 mm is too short)</small></span></label>
+      </div>
+      <div class="group">
+        <h3>Cooling, wiring, power</h3>
+        <label class="check"><input type="checkbox" id="p-fan"><span class="qty">1</span><span class="name">30 × 30 × 7 mm 5 V fan</span></label>
+        <label class="check"><input type="checkbox" id="p-hs"><span class="qty">1</span><span class="name">Pi 4 heatsink set<small>main-chip heatsink no taller than 6 mm</small></span></label>
+        <label class="check"><input type="checkbox" id="p-dup"><span class="qty">12</span><span class="name">Dupont leads, female-female, 10 cm</span></label>
+        <label class="check"><input type="checkbox" id="p-usb"><span class="qty">1</span><span class="name">Right-angle USB-C cable + 5 V / 3 A power bank</span></label>
+        <label class="check"><input type="checkbox" id="p-cat"><span class="qty">1</span><span class="name">Short Cat6 patch cable, 30 cm</span></label>
+      </div>
+    </div>
+    <p class="tip">Tools: soldering iron with a heat-set tip (about 220 °C for PETG), small Phillips screwdriver, pliers for the M3 nuts.</p>
+  </section>
+
+  <div class="phase"><h2>Prepare the case</h2><span>steps 1–2</span></div>
+
+  <article class="step" data-step="1">
+    <div class="shot"><img src="step1.png" alt="Front shell and orange back plate side by side, as printed" width="1400" height="1050"></div>
+    <div class="body">
+      <div class="num"><b>1</b><h3>Print the parts</h3></div>
+      <ul>
+        <li>Front shell <b>screen face down</b>, back plate <b>flat side down</b>. No supports.</li>
+        <li>For the two-colour lettering, load the front shell and <span class="mono">integrated_front_text.stl</span> together as <b>one object with two parts</b>, and give the text part the second filament. The text is the first 5 layers, flush with the face.</li>
+        <li>PETG, 0.2 mm layers, 4 walls, 25 % infill.</li>
+        <li>Print the remote box and lid at the same time.</li>
+      </ul>
+      <p class="tip">Rev 8 is sized from the measured screen, and the same fit was test-printed as Rev 4: ports, USB-C and the screen window all line up.</p>
+      <label class="donebox"><input type="checkbox" id="s1"> Done</label>
+    </div>
+  </article>
+
+  <article class="step" data-step="2">
+    <div class="shot"><img src="step2.png" alt="Front shell upside down with four brass inserts above its corner posts and red arrows pointing into the posts" width="1400" height="1050"></div>
+    <div class="body">
+      <div class="num"><b>2</b><h3>Melt in the inserts</h3></div>
+      <ol>
+        <li>Lay the front shell screen-down so the open side faces you.</li>
+        <li>Set an insert on each of the 4 corner posts: 2 beside the bottom of the screen opening and 2 in the top corners.</li>
+        <li>Press each one in with the hot iron, straight down, until it sits flush.</li>
+      </ol>
+      <p class="tip">Let them cool for a minute before anything else touches them.</p>
+      <p class="need"><b>You need:</b> 4 × M2.5 inserts, soldering iron</p>
+      <label class="donebox"><input type="checkbox" id="s2"> Done</label>
+    </div>
+  </article>
+
+  <div class="phase"><h2>Pi and screen</h2><span>step 3</span></div>
+
+  <article class="step" data-step="3">
+    <div class="shot"><img src="step3.png" alt="Pi on the back of the black display, with four gold 25 mm standoffs above its corner holes and arrows pointing down into them" width="1400" height="1050"></div>
+    <div class="body">
+      <div class="num"><b>3</b><h3>Mount the Pi on the screen</h3></div>
+      <ol>
+        <li>Stick the heatsinks on: the large one on the main chip, the others on the RAM and USB chips.</li>
+        <li>Connect the DSI ribbon between the screen and the Pi's <span class="mono">DISPLAY</span> connector, following Waveshare's instructions.</li>
+        <li>Sit the Pi on the <b>standoffs built into the back of the screen</b> (the short ones under the Pi in the picture; the black slab is the screen).</li>
+        <li>Instead of Waveshare's screws, screw in the <b>4 loose 25 mm male-female standoffs from the Waveshare box</b>. The threaded stud goes through the Pi into the screen's built-in standoffs; the open end points away from the Pi, toward the back plate.</li>
+      </ol>
+      <p class="need"><b>You need:</b> 4 × M2.5 × 25 mm male-female standoffs (Waveshare box), heatsinks, DSI ribbon</p>
+      <label class="donebox"><input type="checkbox" id="s3"> Done</label>
+    </div>
+  </article>
+
+  <div class="phase"><h2>Back plate</h2><span>steps 4–6</span></div>
+
+  <article class="step" data-step="4">
+    <div class="shot"><img src="step4.png" alt="Orange back plate with the 30 mm fan above its grille, screws below and nuts above" width="1400" height="1050"></div>
+    <div class="body">
+      <div class="num"><b>4</b><h3>Fit the fan</h3></div>
+      <ol>
+        <li>Lay the fan on the inside of the back plate, over the round grille.</li>
+        <li>Turn it so the <b>label faces up, toward the Pi</b>. The fan then pulls cool air in through the grille and pushes it onto the heatsinks; warm air leaves through the slots and around the ports.</li>
+        <li>Screws go in from the outside, nuts on the inside. Tighten until snug.</li>
+      </ol>
+      <p class="need"><b>You need:</b> fan, 4 × M3 × 14 mm screws + nuts</p>
+      <label class="donebox"><input type="checkbox" id="s4"> Done</label>
+    </div>
+  </article>
+
+  <article class="step" data-step="5">
+    <div class="shot"><img src="step5.png" alt="Close-up of the green wiremap board with twelve coloured jumper leads plugged onto its 2 by 6 pin header" width="1400" height="1050"></div>
+    <div class="body">
+      <div class="num"><b>5</b><h3>Plug the leads onto the wiremap board</h3></div>
+      <ol>
+        <li>Push a Dupont lead onto each of the 12 header pins.</li>
+        <li>The pins are labelled on the board: <span class="mono">3V3 GND SDA SCL L1 … L8</span>.</li>
+        <li>Use a different colour for <span class="mono">3V3</span> and <span class="mono">GND</span> so they're easy to find later.</li>
+      </ol>
+      <p class="tip">Doing this before the board is screwed down is much easier.</p>
+      <p class="need"><b>You need:</b> 12 × 10 cm female-female leads</p>
+      <label class="donebox"><input type="checkbox" id="s5"> Done</label>
+    </div>
+  </article>
+
+  <article class="step" data-step="6">
+    <div class="shot"><img src="step6.png" alt="Wiremap board lifted above its four posts at the bottom of the back plate, with screws above and arrows pointing down" width="1400" height="1050"></div>
+    <div class="body">
+      <div class="num"><b>6</b><h3>Screw the wiremap board down</h3></div>
+      <ol>
+        <li>Set the board on the 4 short posts at the bottom of the back plate.</li>
+        <li>Parts face up, and the <b>RJ45 socket points at the bottom edge</b>.</li>
+        <li>Screw it down. The screws cut their own thread in the plastic, so stop as soon as they're snug.</li>
+      </ol>
+      <p class="need"><b>You need:</b> 4 × M2.5 × 6 mm pan-head screws</p>
+      <label class="donebox"><input type="checkbox" id="s6"> Done</label>
+    </div>
+  </article>
+
+  <div class="phase"><h2>Put it together</h2><span>steps 7–9</span></div>
+
+  <article class="step" data-step="7">
+    <div class="shot"><img src="step7.png" alt="Front shell lying screen-down with the display and Pi lowered into it, screen first" width="1400" height="1050"></div>
+    <div class="body">
+      <div class="num"><b>7</b><h3>Drop the screen into the front shell</h3></div>
+      <ol>
+        <li>Lay the front shell screen-down on a soft cloth.</li>
+        <li>Lower the screen and Pi in, <b>screen first</b>, with the Pi's network and USB ports at the end that has the 3 port openings.</li>
+        <li>It should sit flat against the bezel, held by the rib below the screen and the top wall, with about 0.3 mm of play each side.</li>
+      </ol>
+      <p class="tip">The picture isn't centred on the screen module, so the window is off-centre too: it sits slightly toward the USB-C side. If the screen only fits one way round, that's why.</p>
+      <label class="donebox"><input type="checkbox" id="s7"> Done</label>
+    </div>
+  </article>
+
+  <article class="step" data-step="8">
+    <div class="shot"><img src="step8.png" alt="Back plate with the Pi above and coloured leads running from the wiremap board header to the Pi's GPIO header" width="1400" height="1050"></div>
+    <div class="body">
+      <div class="num"><b>8</b><h3>Connect the leads to the Pi</h3></div>
+      <ol>
+        <li>Hold the back plate next to the shell and plug each lead onto the Pi's GPIO pin from the table below.</li>
+        <li>Plug the fan's red lead onto <b>pin 4</b> and its black lead onto <b>pin 14</b>.</li>
+        <li>Fold the leads flat in the gap between the Pi and the wiremap board, clear of the fan.</li>
+      </ol>
+      <div class="warn"><strong>Pins 2 and 4 carry 5 V.</strong> The wiremap board's 3V3 lead must go on pin 1. On pin 2 or 4 it would damage the board.</div>
+      <label class="donebox"><input type="checkbox" id="s8"> Done</label>
+    </div>
+    <div class="gpio">
+      <div class="gpio-svg" id="gpioSvg" aria-label="Diagram of the Pi's 40-pin GPIO header with the used pins coloured"></div>
+      <div class="tablewrap">
+        <table class="pins">
+          <thead><tr><th>Lead from</th><th>Pi pin</th><th>Pi name</th></tr></thead>
+          <tbody id="pinTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+
+  <article class="step" data-step="9">
+    <div class="shot"><img src="step9.png" alt="Back plate turned over above the front shell, with eight screws above it and arrows pointing down" width="1400" height="1050"></div>
+    <div class="body">
+      <div class="num"><b>9</b><h3>Close the case</h3></div>
+      <ol>
+        <li>Turn the back plate over and lower it onto the shell. Line its 4 middle holes up with the Pi's standoffs.</li>
+        <li>Start all 8 flat-head screws loosely: 4 into the Pi standoffs and 4 into the corner inserts.</li>
+        <li>Tighten them a little at a time, in a cross pattern. Stop when snug; PETG cracks if overtightened.</li>
+      </ol>
+      <p class="need"><b>You need:</b> 8 × M2.5 × 6 mm flat-head screws</p>
+      <label class="donebox"><input type="checkbox" id="s9"> Done</label>
+    </div>
+  </article>
+
+  <div class="phase"><h2>Finish</h2><span>steps 10–11</span></div>
+
+  <article class="step" data-step="10">
+    <div class="shot pair"><img src="step10.png" alt="Finished case from the front: screen, WIREMAP label and the cable port at the bottom" width="1400" height="1050"><img src="step11.png" alt="Finished case from the back: orange back plate with the fan grille" width="1400" height="1050"></div>
+    <div class="body">
+      <div class="num"><b>10</b><h3>Power up</h3></div>
+      <ol>
+        <li>Plug the right-angle USB-C cable into the opening on the side, then into the power bank.</li>
+        <li>NetProbe should open full screen within about 30 seconds.</li>
+        <li>Run the checks at the bottom of this page.</li>
+      </ol>
+      <label class="donebox"><input type="checkbox" id="s10"> Done</label>
+    </div>
+  </article>
+
+  <article class="step" data-step="11">
+    <div class="shot"><img src="step12.png" alt="Remote parts stacked: green box, the remote board with its RJ45 socket, screws, and the lid on top" width="1400" height="1050"></div>
+    <div class="body">
+      <div class="num"><b>11</b><h3>Build the remote</h3></div>
+      <ol>
+        <li>Set the remote board on the 2 posts in the box, with the <b>RJ45 socket at the box's opening</b>.</li>
+        <li>Screw it down gently.</li>
+        <li>Press the lid on. It's a push fit; glue it only after the remote has passed a wiremap test.</li>
+      </ol>
+      <p class="need"><b>You need:</b> 2 × M2.5 × 6 mm pan-head screws</p>
+      <label class="donebox"><input type="checkbox" id="s11"> Done</label>
+    </div>
+  </article>
+
+  <section class="block" aria-labelledby="checks-h">
+    <div><span class="eyebrow">After step 10</span><h2 id="checks-h">First power-up checks</h2></div>
+    <div class="tablewrap">
+      <table class="checks">
+        <thead><tr><th>Check</th><th>How</th><th>Good result</th></tr></thead>
+        <tbody>
+          <tr><td>Screen and touch</td><td>Power on</td><td>NetProbe opens full screen and responds to taps</td></tr>
+          <tr><td>Fan</td><td>Feel the back grille</td><td>Air being pulled in</td></tr>
+          <tr><td>Wiremap board found</td><td>Over SSH: <code>i2cdetect -y 1</code></td><td><code>48</code> and <code>49</code> in the grid</td></tr>
+          <tr><td>Wiremap test</td><td>Cable Test → Wiremap, patch cable from the CABLE port to the remote</td><td>8 straight wires, 1 → 1 through 8 → 8</td></tr>
+          <tr><td>Power bank strong enough</td><td>Over SSH: <code>vcgencmd get_throttled</code></td><td><code>throttled=0x0</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>Pictures are rendered from <span class="mono">case/v4_integrated/assembly_steps.scad</span>. The text version is <span class="mono">ASSEMBLY.md</span> in the same folder.</footer>
+</div>
+
+<script>
+(function () {
+  // ---------- GPIO header: 20 rows, odd pins on the inner row, even pins on the board edge
+  var PINS = {
+    1: ["3V3", "Wiremap 3V3", "3v3"], 2: ["5V", "do not use", "5v"], 3: ["SDA", "Wiremap SDA", "i2c"], 4: ["5V", "Fan red (+)", "5v"],
+    5: ["SCL", "Wiremap SCL", "i2c"], 9: ["GND", "Wiremap GND", "gnd"], 11: ["GPIO17", "Wiremap L1", "sig"], 13: ["GPIO27", "Wiremap L2", "sig"],
+    14: ["GND", "Fan black (−)", "gnd"], 15: ["GPIO22", "Wiremap L3", "sig"], 16: ["GPIO23", "Wiremap L4", "sig"], 18: ["GPIO24", "Wiremap L5", "sig"],
+    22: ["GPIO25", "Wiremap L6", "sig"], 35: ["GPIO19", "Wiremap L8", "sig"], 36: ["GPIO16", "Wiremap L7", "sig"]
+  };
+  var VAR = { "3v3": "--pin-3v3", "5v": "--pin-5v", "i2c": "--pin-i2c", "gnd": "--pin-gnd", "sig": "--pin-sig" };
+  var NS = "http://www.w3.org/2000/svg";
+  var rowH = 22, W = 330, H = 20 * rowH + 60;
+  var svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.setAttribute("width", W); svg.setAttribute("role", "img");
+  function el(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag), style = "";
+    for (var k in attrs) {
+      if (k === "fill" || k === "stroke" || k === "font-family") style += k + ":" + attrs[k] + ";";   // var() only works as CSS
+      else e.setAttribute(k, attrs[k]);
+    }
+    if (style) e.setAttribute("style", style);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  var cxIn = 140, cxEdge = 190, top = 34;
+  el("text", { x: cxIn, y: 16, "text-anchor": "middle", "font-size": 10, fill: "var(--muted)", "font-family": "var(--mono)" }, "inner row");
+  el("text", { x: cxEdge, y: 16, "text-anchor": "middle", "font-size": 10, fill: "var(--muted)", "font-family": "var(--mono)" }, "board edge");
+  el("rect", { x: cxIn - 16, y: top - 14, width: cxEdge - cxIn + 32, height: 20 * rowH + 6, rx: 4, fill: "none", stroke: "var(--line)", "stroke-width": 2 });
+  for (var r = 0; r < 20; r++) {
+    var y = top + r * rowH;
+    [[2 * r + 1, cxIn, "end", cxIn - 26], [2 * r + 2, cxEdge, "start", cxEdge + 26]].forEach(function (p) {
+      var n = p[0], info = PINS[n], col = info ? "var(" + VAR[info[2]] + ")" : "var(--pin-off)";
+      if (n === 1) el("rect", { x: p[1] - 8, y: y - 8, width: 16, height: 16, fill: col, rx: 2 });
+      else el("circle", { cx: p[1], cy: y, r: 8, fill: col });
+      el("text", { x: p[1], y: y + 3.5, "text-anchor": "middle", "font-size": 8.5, "font-weight": 700,
+        fill: info ? "var(--surface)" : "var(--muted)", "font-family": "var(--mono)" }, n);
+      if (info) el("text", { x: p[3], y: y + 4, "text-anchor": p[2], "font-size": 11, fill: "var(--ink)", "font-family": "var(--body)",
+        "font-weight": info[2] === "5v" ? 700 : 500 }, info[1]);
+    });
+  }
+  el("text", { x: W / 2, y: H - 8, "text-anchor": "middle", "font-size": 10, fill: "var(--muted)", "font-family": "var(--mono)" }, "↓ toward the USB ports");
+  document.getElementById("gpioSvg").appendChild(svg);
+
+  var tb = document.getElementById("pinTable");
+  Object.keys(PINS).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) {
+    var info = PINS[n]; if (n === 2) return;
+    var tr = document.createElement("tr");
+    tr.innerHTML = '<td><span class="sw" style="background:var(' + VAR[info[2]] + ')"></span>' + info[1] + '</td><td>' + n + '</td><td>' + info[0] + '</td>';
+    tb.appendChild(tr);
+  });
+
+  // ---------- ticks, kept in this browser only
+  var KEY = "netprobe-build-v4-r2";
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+  var boxes = document.querySelectorAll('input[type="checkbox"]');
+  function update() {
+    var done = 0;
+    document.querySelectorAll("article.step").forEach(function (a) {
+      var cb = a.querySelector(".donebox input");
+      a.classList.toggle("done", !!(cb && cb.checked));
+      if (cb && cb.checked) done++;
+    });
+    document.getElementById("bar").style.width = (done / 11 * 100) + "%";
+    document.getElementById("progressText").textContent = done + " of 11 steps done";
+  }
+  boxes.forEach(function (b) {
+    if (saved[b.id]) b.checked = true;
+    b.addEventListener("change", function () {
+      saved[b.id] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      update();
+    });
+  });
+  update();
+})();
+</script>

@@ -1,0 +1,17 @@
+[Unit]
+Description=NetProbe network tester (web API + UI)
+After=network.target lldpd.service
+Wants=lldpd.service
+
+[Service]
+WorkingDirectory=/opt/netprobe
+Environment=PYTHONUNBUFFERED=1
+Environment=NETPROBE_LISTEN=127.0.0.1
+EnvironmentFile=-/etc/netprobe/netprobe.env
+# root: raw sockets (DHCP probe), ethtool cable test, link up/down
+ExecStart=/usr/bin/python3 -m uvicorn netprobe.main:app --host ${NETPROBE_LISTEN} --port 8080
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

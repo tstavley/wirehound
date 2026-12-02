@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""WireHound boot animation: logo -> glitch -> text mask -> glitch -> logo.
+
+The middle picture is mask.png in this folder: any image of your own (it isn't included in the
+repo). Without it, the animation glitches from the logo back to the logo.
+
+Writes numbered frames for the Plymouth theme (turned for the panel, like make_splash.py)
+plus an optional upright animated GIF to preview on a PC.
+
+    python make_boot_anim.py frames_dir                  # frames for the Pi
+    python make_boot_anim.py frames_dir --gif preview.gif
+
+It also writes wirehound.script, the Plymouth theme script that plays them (25 fps; Plymouth
+refreshes at 50 Hz, so each frame shows for 2 ticks). Copy frame*.png + wirehound.script +
+wirehound.plymouth into /usr/share/plymouth/themes/wirehound and rebuild the initramfs.
+"""
+import argparse
+import os
+import random
+
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
+
+import make_splash
+
+W, H = make_splash.W, make_splash.H
+HERE = os.path.dirname(os.path.abspath(__file__))
+FPS = 25
+
+# seconds
+LOGO_HOLD = 1.6
+GLITCH = 0.48
+MASK_HOLD = 1.0
+
+
+def mask_frame():
+    """The text mask, cropped around the face and scaled to fill the portrait screen."""
+    src = Image.open(os.path.join(HERE, "mask.png")).convert("RGB")
+    sw, sh = src.size
+    cw = round(sh * W / H)                      # crop width with the screen's portrait shape
+    cx = round(sw * 0.59)                       # face sits right of centre
+    left = max(0, min(sw - cw, cx - cw // 2))
+    img = src.crop((left, 0, left + cw, sh)).resize((W, H), Image.LANCZOS)
+    img = ImageEnhance.Contrast(img).enhance(1.15)
+    scan = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(scan)
+    for y in range(0, H, 4):
+        d.line([(0, y), (W, y)], fill=(0, 0, 0, 60))
+    out = img.convert("RGBA")
+    out.alpha_composite(scan)
+    return out.convert("RGB")
+
+
+def rgb_split(img, dx, dy=0):
+    r, g, b = img.split()
+    r = ImageChops.offset(r, -dx, -dy)
+    b = ImageChops.offset(b, dx, dy)
+    return Image.merge("RGB", (r, g, b))
+
+
+def glitch(a, b, mix, rnd, strength=1.0):
+    """One glitch frame between images a and b; mix 0..1 is how much of b shows through."""
+    base = (b if rnd.random() < mix else a).copy()
+    other = a if base is b else b
+    out = rgb_split(base, int(rnd.randint(4, 18) * strength), rnd.choice((-2, 0, 2)))
+
+    # horizontal slices shifted sideways, some taken from the other image
+    for _ in range(int(rnd.randint(6, 14) * strength)):
+        y = rnd.randrange(0, H)
+        h = rnd.choice((2, 3, 5, 8, 12, 20, 34))
+        src = other if rnd.random() < 0.45 else base
+        band = src.crop((0, y, W, min(H, y + h)))
+        band = ImageChops.offset(band, rnd.randint(-90, 90), 0)
+        if rnd.random() < 0.3:
+            band = rgb_split(band, rnd.randint(6, 26))
+        if rnd.random() < 0.12:
+            band = ImageOps.invert(band)
+        out.paste(band, (0, y))
+
+    d = ImageDraw.Draw(out)
+    # blocks of colour noise
+    for _ in range(int(rnd.randint(3, 10) * strength)):
+        x, y = rnd.randrange(0, W), rnd.randrange(0, H)
+        w, h = rnd.randint(10, 120), rnd.randint(2, 14)
+        col = rnd.choice([(34, 211, 238), (245, 176, 65), (255, 43, 214), (230, 237, 243), (11, 13, 18)])
+        d.rectangle((x, y, x + w, y + h), fill=col)
+    # static
+    for _ in range(int(900 * strength)):
+        x, y = rnd.randrange(0, W), rnd.randrange(0, H)
+        v = rnd.randint(60, 255)
+        d.point((x, y), fill=(v, v, v))
+    # a bright scanline sweep now and then
+    if rnd.random() < 0.5:
+        y = rnd.randrange(0, H)
+        d.rectangle((0, y, W, y + rnd.randint(1, 3)), fill=(200, 255, 255))
+    return out
+
+
+def build():
+    """Returns (unique frames, timeline of frame indices at FPS)."""
+    rnd = random.Random(1987)
+    logo = make_splash.draw()
+    mask = mask_frame() if os.path.exists(os.path.join(HERE, "mask.png")) else logo.copy()
+    frames = [logo, mask]
+    timeline = []
+
+    def add(img):
+        frames.append(img)
+        return len(frames) - 1
+
+    n_glitch = round(GLITCH * FPS)
+    timeline += [0] * round(LOGO_HOLD * FPS)
+    for i in range(n_glitch):                                     # logo -> mask
+        timeline.append(add(glitch(logo, mask, (i + 1) / n_glitch, rnd, 0.6 + 0.8 * rnd.random())))
+    hold = round(MASK_HOLD * FPS)
+    blips = {round(hold * 0.45), round(hold * 0.45) + 1}          # small flicker mid-hold
+    for i in range(hold):
+        timeline.append(add(glitch(mask, mask, 0, rnd, 0.35)) if i in blips else 1)
+    for i in range(n_glitch):                                     # mask -> logo
+        timeline.append(add(glitch(mask, logo, (i + 1) / n_glitch, rnd, 0.6 + 0.8 * rnd.random())))
+    timeline.append(0)                                            # then the logo stays
+    return frames, timeline
+
+
+SCRIPT = """// WireHound boot splash (generated by make_boot_anim.py - edit that, not this).
+// Boot: logo -> glitch -> mask -> glitch -> logo, then the logo stays. Shutdown/reboot: logo only.
+Window.SetBackgroundTopColor(0.043, 0.051, 0.071);
+Window.SetBackgroundBottomColor(0.043, 0.051, 0.071);
+
+sw = Window.GetWidth();
+sh = Window.GetHeight();
+first = Image("frame0.png");
+scale = Math.Min(sw / first.GetWidth(), sh / first.GetHeight());
+if (scale > 1) scale = 1;
+fw = first.GetWidth() * scale;
+fh = first.GetHeight() * scale;
+
+i = 0;
+while (i < {nframes}) {{
+  frames[i] = Image("frame" + i + ".png").Scale(fw, fh);
+  i++;
+}}
+
+{timeline}
+steps = {nsteps};
+
+sprite = Sprite(frames[0]);
+sprite.SetPosition((sw - fw) / 2, (sh - fh) / 2, -100);
+
+tick = 0;
+shown = 0;
+fun refresh() {{
+  if (Plymouth.GetMode() == "boot") {{
+    step = Math.Int(tick / {ticks_per_frame});
+    if (step < steps && tl[step] != shown) {{
+      shown = tl[step];
+      sprite.SetImage(frames[shown]);
+    }}
+    tick++;
+  }}
+}}
+Plymouth.SetRefreshFunction(refresh);
+"""
+
+
+def write_script(path, nframes, timeline):
+    tl = "\n".join(f"tl[{i}] = {f};" for i, f in enumerate(timeline))
+    with open(path, "w", newline="\n") as fh:
+        fh.write(SCRIPT.format(nframes=nframes, timeline=tl, nsteps=len(timeline), ticks_per_frame=50 // FPS))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out_dir")
+    ap.add_argument("--gif", help="also write an upright preview GIF here")
+    ap.add_argument("--turn", type=int, default=270, help="as make_splash.py")
+    a = ap.parse_args()
+    frames, timeline = build()
+    os.makedirs(a.out_dir, exist_ok=True)
+    for i, f in enumerate(frames):
+        f.rotate(a.turn, expand=True).save(os.path.join(a.out_dir, f"frame{i}.png"), optimize=True)
+    write_script(os.path.join(a.out_dir, "wirehound.script"), len(frames), timeline)
+    if a.gif:
+        seq = [frames[i] for i in timeline] + [frames[0]] * FPS * 2   # 2 s of logo before it loops
+        seq[0].save(a.gif, save_all=True, append_images=seq[1:], duration=1000 // FPS, loop=0)
+    size = sum(os.path.getsize(os.path.join(a.out_dir, f"frame{i}.png")) for i in range(len(frames)))
+    print(f"{len(frames)} frames, {len(timeline)} steps ({len(timeline) / FPS:.1f} s), {size / 1e6:.1f} MB")
+
+
+if __name__ == "__main__":
+    main()

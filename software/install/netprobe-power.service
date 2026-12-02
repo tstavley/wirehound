@@ -1,0 +1,16 @@
+[Unit]
+Description=NetProbe battery monitor and safe shutdown (Geekworm X728)
+After=local-fs.target
+
+[Service]
+WorkingDirectory=/opt/netprobe
+Environment=PYTHONUNBUFFERED=1
+# root: I2C fuel gauge, GPIO pins, and the right to shut the Pi down
+ExecStart=/usr/bin/python3 -m netprobe.power
+RuntimeDirectory=netprobe
+RuntimeDirectoryPreserve=yes
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

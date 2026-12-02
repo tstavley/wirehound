@@ -1,0 +1,10 @@
+Item #,Designator,Qty,Manufacturer,Mfg Part #,Description / Value,Package/Footprint,Type,Your Instructions / Notes
+1,J1,1,Amphenol ICC,54602-908LF,"RJ45 8P8C jack, horizontal, unshielded, NO magnetics, THT",RJ45_Amphenol_54602-x08_Horizontal,THT,Must be a jack WITHOUT magnetics
+2,R1,1,Yageo,RC0603FR-071KL,Resistor 1.0k 1% 1/10 W 0603,R_0603_1608Metric,SMD,
+3,R2,1,Yageo,RC0603FR-071K5L,Resistor 1.5k 1% 1/10 W 0603,R_0603_1608Metric,SMD,
+4,R3,1,Yageo,RC0603FR-072K2L,Resistor 2.2k 1% 1/10 W 0603,R_0603_1608Metric,SMD,
+5,R4,1,Yageo,RC0603FR-073K3L,Resistor 3.3k 1% 1/10 W 0603,R_0603_1608Metric,SMD,
+6,R5,1,Yageo,RC0603FR-074K7L,Resistor 4.7k 1% 1/10 W 0603,R_0603_1608Metric,SMD,
+7,R6,1,Yageo,RC0603FR-076K8L,Resistor 6.8k 1% 1/10 W 0603,R_0603_1608Metric,SMD,
+8,R7,1,Yageo,RC0603FR-0710KL,Resistor 10k 1% 1/10 W 0603,R_0603_1608Metric,SMD,
+9,R8,1,Yageo,RC0603FR-0715KL,Resistor 15k 1% 1/10 W 0603,R_0603_1608Metric,SMD,

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>WireHound</title>
+  <link rel="icon" href="/static/wirehound_icon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div id="device">
+    <header id="topbar">
+      <span id="clock">--:--</span>
+      <span id="linkbadge" class="badge">…</span>
+      <span id="ipbadge" class="badge dim"></span>
+      <span id="mockbadge" class="badge warn" hidden>DEMO</span>
+      <span id="tempbadge" class="badge" hidden></span>
+      <span id="battbadge" class="badge" hidden></span>
+    </header>
+    <div id="battalert" hidden></div>
+    <div id="heatalert" hidden></div>
+    <main id="view"></main>
+    <div id="kbd" hidden></div>
+    <div id="toast" hidden></div>
+  </div>
+  <script src="/static/app.js"></script>
+  <script src="/static/screensaver.js"></script>
+</body>
+</html>

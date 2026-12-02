@@ -1,0 +1,80 @@
+WireHound (NetProbe v4 integrated case) - Rev 8 - print settings
+=================================================================
+
+What changed from Rev 7
+  - The lettering below the screen is now the WireHound logo instead of WIREMAP / CABLE PORT:
+    the hex badge (outline, dashed inner hex, "WH" with two glitch notches, "LT-1"), circuit traces
+    off all six corners ending in solder pads, and "WireHound" (underlined) + "garage built" beside it.
+    66 x 31 mm (3.5 mm clear of each side edge), centred where the old lettering was (23.4 mm up from the bottom / cable-port end).
+  - Checked for a 0.4 mm nozzle: no line and no gap anywhere in the logo is under 0.4 mm
+    (only the sharp inside corners of letters are finer, which no nozzle fills and doesn't matter).
+    The hex, traces, pads and dashes are 0.6-1.3 mm; letter strokes are mostly 0.55 mm or more.
+    Lettering is Liberation Mono Bold, slightly thickened and spaced out so it prints cleanly.
+    To re-run the check: open pi_tester_integrated.scad with part = "label_check"
+    (red = lines under 0.4 mm, blue = gaps under 0.4 mm).
+  - Everything else as Rev 7: inlay flush 1 mm deep as its own part for a second colour,
+    rounded back plate corners, 25 mm M2.5 male-female standoffs, room for Dupont plugs on the
+    GPIO header, case 73.2 x 153.5 x 44.1 mm. The back plate is unchanged.
+
+Parts
+  integrated_front.stl        front shell, with the logo cut 1 mm into the face
+  integrated_front_text.stl   the logo on its own: fills that cut exactly
+  integrated_back.stl         back plate (fan grille, wiremap board posts)
+  integrated_front_no_lettering.stl   front shell with a plain face (for the SVG route below)
+  label_WIREHOUND.svg                     logo as a 1:1 mm SVG, reads normally
+  label_WIREHOUND_mirrored_for_bed.svg    same, mirrored (for placing flat on the bed)
+
+All STLs are already oriented and positioned for printing:
+  - front shell + logo: screen face DOWN on the bed (the logo reads mirrored on the bed;
+    it's the right way round when you turn the case over)
+  - back plate: flat side down, posts up
+No supports needed.
+
+Colours
+  Suggested: dark grey or black body with amber/orange for the logo (matches the WireHound
+  screen logo). Any strong contrast works.
+
+Two-colour front shell (AMS / MMU / multi-material printer)
+  Bambu Studio / OrcaSlicer / PrusaSlicer:
+    1. Select integrated_front.stl AND integrated_front_text.stl together and drag them in.
+    2. When asked "load these files as a single object with multiple parts?", answer YES.
+       (Or: load the front, right-click it > Add part > Load..., pick the logo STL.)
+    3. Both STLs share the same origin, so the logo lands exactly in its pocket.
+       Don't move either part on its own.
+    4. Give the body your main filament and the logo part the second filament.
+  The logo is the first 5 layers (0.2 mm), so the colour swaps only happen at the start
+  of the print. A purge/prime tower is still needed for those layers.
+  Keep the slicer's default Arachne wall generator (Bambu/Orca/Prusa default) - it handles the
+  0.55-0.7 mm lines and traces in the logo best.
+  SVG route instead (if you'd rather place/size the logo yourself in the slicer):
+    Load integrated_front_no_lettering.stl, then add the SVG as a part on the front face
+    (Bambu Studio / Orca: right-click the object > Add part > SVG, or drag the SVG onto the
+    face with the emboss tool). It's 66 x 31 mm, solid filled, no strokes. Set the depth to
+    1 mm and sink it flush into the face, centred 23.4 mm up from the bottom (cable port) end.
+    Don't scale it down: it's sized so its finest lines just clear the 0.4 mm check.
+    The .stl inlay above is already exactly placed; the SVG is for when you want to change it.
+  Single-colour printer: print the front shell alone. The logo is then an empty 1 mm
+  deep recess, which still reads fine.
+
+Material   PETG (PLA works for testing, but softens in a hot car)
+Nozzle     0.4 mm
+Layers     0.2 mm
+Walls      4 perimeters
+Top/bottom 5 layers
+Infill     25 % gyroid
+Supports   off
+Brim       optional, 5 mm on the front shell if your bed adhesion is marginal
+Ironing    off (the face is on the bed, so it takes the bed's texture)
+
+Hardware to fit after printing
+  4x M2.5 heat-set inserts      -> 4 posts in the front shell
+  4x M2.5 x 6 countersunk       -> back plate into those inserts
+  4x M2.5 x 6 countersunk       -> back plate into the Pi's 25 mm standoffs
+  4x M2.5 x 6 pan head          -> wiremap PCB onto its 4 posts
+  4x M3 x 14 + nuts             -> 30 mm fan onto the back plate
+  Full parts list and assembly order: ../ASSEMBLY.md
+
+Re-exporting (after changing pi_tester_integrated.scad)
+  .\export_rev.ps1 8                         the four STLs into "Rev 8\"
+  SVGs: openscad -o x.svg -D part="label_svg" (or "label_svg_bed"), then
+        python tidy_label_svg.py x.svg "Rev 8\label_WIREHOUND.svg" "<title>"

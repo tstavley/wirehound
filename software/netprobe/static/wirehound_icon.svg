@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<title>WireHound</title>
+<g font-family="'DejaVu Sans Mono', Consolas, monospace" font-weight="bold" text-anchor="middle">
+<rect width="256" height="256" rx="40" fill="#0b0d12"/>
+<g fill="none" stroke="#22d3ee" stroke-width="6"><path d="M22 52 V22 H52"/><path d="M204 22 H234 V52"/><path d="M22 204 V234 H52"/><path d="M204 234 H234 V204"/></g>
+<polygon points="128,30 213,79 213,177 128,226 43,177 43,79" fill="#0b0d12" stroke="#f5b041" stroke-width="9"/>
+<polygon points="128,50 196,89 196,167 128,206 60,167 60,89" fill="none" stroke="#f5b041" stroke-width="2.5" stroke-dasharray="8 7"/>
+<text x="123" y="152" fill="#22d3ee" font-size="72" opacity="0.8">WH</text>
+<text x="129" y="152" fill="#f5b041" font-size="72">WH</text>
+<rect x="74" y="118" width="46" height="5" fill="#0b0d12"/><rect x="146" y="131" width="36" height="4" fill="#0b0d12"/>
+<text x="128" y="186" fill="#f5b041" font-size="18" font-weight="normal">LT-1</text>
+</g>
+</svg>

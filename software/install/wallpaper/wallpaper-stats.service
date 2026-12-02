@@ -1,0 +1,7 @@
+[Unit]
+Description=Redraw the NetProbe wallpaper with live CPU temp / RAM
+
+[Service]
+Type=oneshot
+Nice=10
+ExecStart=/usr/bin/python3 %h/.local/bin/wallpaper_stats.py

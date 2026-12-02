@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=WireHound
+Comment=WireHound LT-1 network tester (full screen)
+Exec=/opt/netprobe/install/kiosk.sh
+Icon=/opt/netprobe/netprobe/static/wirehound_icon.svg
+Terminal=false
+Categories=Network;Utility;
