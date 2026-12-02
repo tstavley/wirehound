@@ -8,7 +8,12 @@ IP and gateway, DNS, reachability, and which switch port, VLAN and PoE class you
 It's inspired by commercial handheld LAN testers, but it's a hobby project, not a calibrated
 instrument, and has no connection to any test-equipment maker.
 
-![The WireHound logo inlaid in the case front](case/v4_integrated/preview/label_closeup.png)
+<p align="center">
+  <img src="docs/photos/wirehound_build.jpg" width="380"
+       alt="The finished WireHound in its orange printed case, showing an AutoTest result, with a patch cable plugged into the top">
+  <br>
+  <em>The real build: orange PETG case with the logo inlaid in black, after an AutoTest run</em>
+</p>
 
 | Case front (shown without the screen) | Wiremap board (assembled by PCBWay) |
 |---|---|
