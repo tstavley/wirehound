@@ -12,7 +12,7 @@ instrument, and has no connection to any test-equipment maker.
   <img src="docs/photos/wirehound_build.jpg" width="380"
        alt="The finished WireHound in its orange printed case, showing an AutoTest result, with a patch cable plugged into the top">
   <br>
-  <em>The real build: orange PETG case with the logo inlaid in black, after an AutoTest run</em>
+  <em>The real build: orange PETG case with the logo inlaid in Galaxy Gray PETG, after an AutoTest run</em>
 </p>
 
 | Case front (shown without the screen) | Wiremap board (assembled by PCBWay) |
