@@ -8,7 +8,11 @@ IP and gateway, DNS, reachability, and which switch port, VLAN and PoE class you
 It's inspired by commercial handheld LAN testers, but it's a hobby project, not a calibrated
 instrument, and has no connection to any test-equipment maker.
 
-![Front of the case](case/v4_integrated/preview/front.png)
+![The WireHound logo inlaid in the case front](case/v4_integrated/preview/label_closeup.png)
+
+| Back of the case (fan grille) | Wiremap board (assembled by PCBWay) |
+|---|---|
+| ![Back of the case](case/v4_integrated/preview/front.png) | ![Wiremap PCB render](hardware/wiremap/pcb/Rev%201/renders/netprobe_wiremap_iso.png) |
 
 ## What it does
 
