@@ -47,7 +47,7 @@ PARTS_LIST.md               what to buy
 ## Building one
 
 1. **Buy the parts:** [PARTS_LIST.md](PARTS_LIST.md) lists the Pi 4B, the Waveshare 4.3" DSI LCD,
-   the fan and hardware. The wiremap PCBs are ordered assembled; see
+   a **microSD card (32 GB minimum)**, the fan and hardware. The wiremap PCBs are ordered assembled; see
    [hardware/wiremap/pcb/Rev 1/pcbway/ORDERING.md](hardware/wiremap/pcb/Rev%201/pcbway/ORDERING.md).
 2. **Print the case:** the files and print settings are in [case/v4_integrated/Rev 8/](case/v4_integrated/Rev%208/).
 3. **Assemble:** follow [case/v4_integrated/ASSEMBLY.md](case/v4_integrated/ASSEMBLY.md). There's a

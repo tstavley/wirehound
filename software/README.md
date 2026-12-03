@@ -39,7 +39,7 @@ software/
 
 ## Getting it onto the Pi
 
-1. **Flash the SD card** with **Raspberry Pi Imager**: *Raspberry Pi 4* → *Raspberry Pi OS
+1. **Flash a microSD card (32 GB minimum)** with **Raspberry Pi Imager**: *Raspberry Pi 4* → *Raspberry Pi OS
    (64-bit)* (the desktop version, not Lite: the kiosk needs the desktop). In
    *Edit settings*, set a username/password, your Wi-Fi (for installing packages),
    locale, and enable **SSH**.

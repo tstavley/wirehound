@@ -16,7 +16,7 @@ A step-by-step version with a picture for each step is rendered from `assembly_s
 
 | Item | Notes |
 |---|---|
-| Raspberry Pi 4B + SD card | |
+| Raspberry Pi 4B + microSD card, 32 GB minimum | |
 | Waveshare 4.3" DSI LCD | comes with its DSI ribbon. The Pi mounts on the standoffs built into the screen. The **4 loose 25 mm male-female standoffs** in its box go between the Pi and the back plate; the 5 mm ones aren't used |
 | PCBWay **wiremap board** (60 × 34 mm) | arrives fully assembled: ADCs, resistors, clamps, RJ45 and the 2×6 header |
 | PCBWay **wiremap remote** (30 × 28 mm) | arrives fully assembled: RJ45 and 8 resistors |

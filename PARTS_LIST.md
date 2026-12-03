@@ -5,7 +5,8 @@ Pi 4B + Waveshare 4.3" DSI LCD + fan, with the wiremap board in the bay below th
 screen, plus the wiremap remote. Power for now: a USB-C power bank.
 
 **Already have:** Raspberry Pi 4B, Waveshare 4.3" DSI LCD (with its ribbon and standoffs),
-SD card.
+and a **microSD card, 32 GB minimum**. The system uses about 9 GB; the rest leaves room for
+updates, logs and saved results. An A1- or A2-rated card makes the Pi noticeably quicker.
 
 Links are **Amazon searches** with exact terms. Amazon listings change too often to
 link single products reliably. Pick a listing that matches the "check" column.
