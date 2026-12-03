@@ -99,6 +99,18 @@ if [ -n "$DESKTOP_HOME" ] && [ -d "$DESKTOP_HOME" ]; then
       printf '\n[autostart]\nnetprobe = /opt/netprobe/install/kiosk.sh\n' >> "$DESKTOP_HOME/.config/wayfire.ini"
     fi
   fi
+  # Touchscreen: real touch input instead of Raspberry Pi OS's default "mouse emulation".
+  # With emulation a swipe arrives as a mouse drag, so pages only scroll by dragging the scrollbar.
+  # The user's own rc.xml (as Screen Configuration writes it) overrides the system one.
+  LRC="$DESKTOP_HOME/.config/labwc/rc.xml"
+  if [ -f "$LRC" ]; then
+    sed -i 's/mouseEmulation="yes"/mouseEmulation="no"/g' "$LRC"
+  elif grep -q '<touch ' /etc/xdg/labwc/rc.xml 2>/dev/null; then
+    { echo '<?xml version="1.0"?>'
+      echo '<openbox_config xmlns="http://openbox.org/3.4/rc">'
+      grep '<touch ' /etc/xdg/labwc/rc.xml | sed 's/mouseEmulation="yes"/mouseEmulation="no"/'
+      echo '</openbox_config>'; } > "$LRC"
+  fi
   chown -R "$DESKTOP_USER": "$DESKTOP_HOME/.config"
   # NetProbe icon on the desktop and in the menu, to reopen it after "Exit to desktop"
   sed -i 's/\r$//' "$DEST/install/netprobe.desktop"

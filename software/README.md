@@ -60,6 +60,10 @@ software/
 5. **Portrait:** set the rotation in *Preferences → Screen Configuration* (touch follows).
    If touch ends up rotated wrong, set `ROTATE=90` (or 270) in `/etc/netprobe/kiosk.env`
    instead.
+6. **Touch scrolling:** the installer turns off Raspberry Pi OS's touch "mouse emulation" for the
+   screen, so you can swipe to scroll. If you later change the rotation in *Screen Configuration*,
+   it may switch emulation back on. Set `mouseEmulation="no"` again in `~/.config/labwc/rc.xml`
+   (or re-run the installer), then reboot.
 
 To update later: copy the new folder to the boot partition again and re-run the
 installer. Settings and results are kept.
