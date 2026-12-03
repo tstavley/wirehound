@@ -12,7 +12,7 @@ from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import __version__, autotest, config, export, jobs, mailer, mock, power, thermal
+from . import __version__, autotest, config, export, jobs, mailer, mock, power, thermal, updates
 from .checks import ipconf, link, reach, sweep, tools, wiremap
 from .sysrun import MOCK, run
 
@@ -39,6 +39,26 @@ def _single(job, title, fn):
     job.summary["text"] = res["summary"]
 
 
+
+# ------------------------------------------------------------------ background upkeep
+def _keep_maker_list_fresh():
+    """Hourly: if the MAC maker list is missing or over 30 days old and the internet is
+    reachable, download a fresh one. Offline, it just tries again next hour."""
+    time.sleep(60)                               # let the network come up after boot
+    while True:
+        try:
+            if sweep.oui_stale(30) and sweep.online():
+                sweep.update_oui()
+        except Exception:
+            pass                                 # IEEE down, disk full...: try again later
+        time.sleep(3600)
+
+
+@app.on_event("startup")
+def _start_upkeep():
+    if not MOCK:
+        threading.Thread(target=_keep_maker_list_fresh, daemon=True).start()
+
 # ------------------------------------------------------------------ status
 @app.get("/api/status")
 def status():
@@ -52,6 +72,7 @@ def status():
         "busy": [j.kind for j in jobs.running()],
         "battery": mock.battery() if MOCK else power.read_state(),
         "thermal": mock.thermal() if MOCK else thermal.status(cfg),
+        "updates": updates.status(),
     }
 
 

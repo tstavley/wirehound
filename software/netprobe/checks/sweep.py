@@ -87,6 +87,23 @@ def oui_info():
     return {"source": "scapy's built-in list (out of date - tap Update)", "makers": None}
 
 
+def oui_stale(days=30):
+    """True if WireHound has no maker list of its own, or it's older than `days`."""
+    try:
+        return time.time() - os.path.getmtime(OUI_LOCAL) > days * 86400
+    except OSError:
+        return True
+
+
+def online(host="standards-oui.ieee.org", timeout=5):
+    """Can we reach the internet (through any interface)?"""
+    try:
+        socket.create_connection((host, 443), timeout=timeout).close()
+        return True
+    except OSError:
+        return False
+
+
 def update_oui():
     """Download the current IEEE list (about 6.7 MB). Needs internet, through any interface."""
     global _oui

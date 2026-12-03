@@ -136,6 +136,7 @@ if [ -n "$DESKTOP_HOME" ] && [ -d "$DESKTOP_HOME" ]; then
   chown -R "$DESKTOP_USER": "$DESKTOP_HOME/.config/pcmanfm"
   sudo -u "$DESKTOP_USER" gio set "$DESKTOP_HOME/Desktop/netprobe.desktop" metadata::trust true 2>/dev/null || true
 fi
+bash "$DEST/install/auto_updates.sh"
 # keep the screen on
 if command -v raspi-config >/dev/null; then raspi-config nonint do_blanking 1 || true; fi
 

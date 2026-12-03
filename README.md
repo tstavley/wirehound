@@ -32,6 +32,10 @@ instrument, and has no connection to any test-equipment maker.
 | **Blink Port** | Makes the switch port's LED blink so you can find it in a rack (speed change, link flap or traffic) |
 | **Results** | Every test saved as JSON |
 
+Keeps itself current: Raspberry Pi OS security and Raspberry Pi updates install automatically
+whenever it's online (it never reboots on its own; a badge says when a restart is due), and the MAC
+maker list refreshes itself monthly.
+
 Extras: a cybertech screensaver with live link status, an optional desktop wallpaper with a live
 CPU/RAM panel, and an optional boot splash.
 

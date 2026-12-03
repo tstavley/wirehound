@@ -159,6 +159,7 @@ async function refreshStatus() {
     $("#mockbadge").hidden = !s.mock;
     showBattery(s.battery);
     showThermal(s.thermal);
+    showUpdates(s.updates);
   } catch {
     $("#linkbadge").textContent = "offline";
     $("#linkbadge").className = "badge bad";
@@ -179,6 +180,16 @@ function showBattery(b) {
       ? `${b.reason}. Shutting down in ${b.shutdown_in} s. Plug in the charger to cancel.`
       : `${b.reason || "Battery nearly empty"}. Plug in the charger.`;
   } else alert.hidden = true;
+}
+/** "↻ reboot" badge when automatic OS updates are waiting for a restart to finish. */
+function showUpdates(u) {
+  let badge = $("#updbadge");
+  if (!badge) {
+    badge = h("span", { id: "updbadge", class: "badge warn", hidden: true, title: "Updates installed - restart to finish",
+      onclick: () => (location.hash = "#/power") }, "↻ reboot");
+    $("#topbar").append(badge);
+  }
+  badge.hidden = !(u && u.reboot_required);
 }
 /** CPU temperature badge (only when warm or hot) and an amber banner when the Pi is slowing down. */
 function showThermal(t) {
@@ -794,11 +805,19 @@ function Power() {
         h("div", { class: "note" }, t.text || (t.flags && t.flags.throttled_since_boot
           ? "OK now, but it has slowed down from heat since it started." : "Temperature OK.")))
     : "";
+  const u = lastStatus && lastStatus.updates;
+  const upd = u && u.enabled
+    ? h("div", { class: "card", style: "margin-bottom:12px" + (u.reboot_required ? ";border-color:var(--warn)" : "") },
+        h("div", { class: "row" }, h("b", {}, "System updates"), h("span", {}, "automatic")),
+        h("div", { class: "note" }, u.reboot_required
+          ? `Updates are installed and need a restart to finish${u.packages && u.packages.length ? ` (${u.packages.join(", ")})` : ""}. Tap Reboot below when you're not testing.`
+          : `Installed by themselves when the Pi is online. Never restarts on its own.${u.last_run ? ` Last check ${fmtTime(u.last_run)}.` : ""}`))
+    : "";
   const exit = h("button", { class: "btn", style: "margin-bottom:10px" }, "Exit to desktop");
   exit.onclick = async () => {
     try { await api("/api/power", { body: { action: "exit" } }); exit.textContent = "Closing…"; } catch (e) { toast(e.message); }
   };
-  return [header("Power"), batt, heat, exit,
+  return [header("Power"), batt, heat, upd, exit,
     h("div", { class: "note", style: "margin:-4px 2px 14px" }, "WireHound keeps running. Open it again from the WireHound icon on the desktop or in the menu."),
     mk("Reboot", "reboot"), mk("Shut down", "shutdown"),
     h("div", { class: "note" }, "Or hold the power button for 3–7 s. Shut down before unplugging anything so the SD card isn't corrupted.")];
