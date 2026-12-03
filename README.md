@@ -34,7 +34,9 @@ instrument, and has no connection to any test-equipment maker.
 
 Keeps itself current: Raspberry Pi OS security and Raspberry Pi updates install automatically
 whenever it's online (it never reboots on its own; a badge says when a restart is due), and the MAC
-maker list refreshes itself monthly.
+maker list refreshes itself monthly. Wi-Fi power saving is turned off so Wi-Fi comes up in
+seconds after a reboot. With it on, the Pi often missed the router's address reply and took about
+2 minutes.
 
 Extras: a cybertech screensaver with live link status, an optional desktop wallpaper with a live
 CPU/RAM panel, and an optional boot splash.

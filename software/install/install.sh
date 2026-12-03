@@ -137,6 +137,10 @@ if [ -n "$DESKTOP_HOME" ] && [ -d "$DESKTOP_HOME" ]; then
   sudo -u "$DESKTOP_USER" gio set "$DESKTOP_HOME/Desktop/netprobe.desktop" metadata::trust true 2>/dev/null || true
 fi
 bash "$DEST/install/auto_updates.sh"
+# Wi-Fi power saving off: with it on, the Pi's Wi-Fi often misses the router's DHCP reply at boot,
+# waits 90 s for an address, then reconnects (Wi-Fi took ~2 min to come up instead of ~15 s)
+mkdir -p /etc/NetworkManager/conf.d
+printf '[connection]\nwifi.powersave = 2\n' > /etc/NetworkManager/conf.d/wirehound-wifi-powersave.conf
 # keep the screen on
 if command -v raspi-config >/dev/null; then raspi-config nonint do_blanking 1 || true; fi
 
