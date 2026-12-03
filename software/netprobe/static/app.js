@@ -201,7 +201,7 @@ const TILES = [
   ["cable", "Cable Test", "#65a30d", "#/cable"],
   ["blink", "Blink Port", "#ca8a04", "#/blink"],
   ["results", "Results", "#2563eb", "#/results"],
-  ["discovery", "Discovery", "#7c3aed", null],
+  ["discovery", "Ping Sweep", "#7c3aed", "#/sweep"],
   ["path", "Path", "#7c3aed", null],
   ["capture", "Capture", "#65a30d", null],
   ["settings", "Settings", "#475569", "#/settings"],
@@ -515,6 +515,103 @@ function Blink() {
     h("div", { style: "height:10px" }), btn, h("div", { style: "height:10px" }), msg, log];
 }
 
+// ---------- Ping sweep + MAC collector
+/** Draw a sweep job (live or saved) into stats / progress / device list elements. */
+function renderSweep(job, statsEl, barEl, listEl) {
+  const s = (job && job.summary) || {};
+  const hosts = s.hosts || [];
+  const running = job && job.status === "running";
+  const dups = s.duplicates || hosts.filter((r) => (r.tags || []).includes("duplicate IP")).map((r) => r.ip);
+  statsEl.innerHTML = "";
+  [[hosts.length || (job ? 0 : "—"), "Devices"],
+   [job ? hosts.filter((r) => r.mac).length : "—", "With MAC"],
+   [job ? dups.length : "—", "Duplicate IPs"]].forEach(([v, k], i) =>
+    statsEl.append(h("div", { class: i === 2 && dups.length ? "bad" : "" }, h("b", {}, v), h("span", {}, k))));
+  barEl.hidden = !running;
+  if (running) {
+    const pct = s.total ? Math.round(100 * (s.done || 0) / s.total) : 0;
+    barEl.innerHTML = "";
+    barEl.append(h("div", { class: "pbar" }, h("i", { style: `width:${pct}%` })),
+      h("div", { class: "note" }, `Sweeping ${s.network || ""}: ${s.done || 0} of ${s.total || "?"} addresses`));
+  }
+  listEl.innerHTML = "";
+  if (job && !running && !hosts.length) listEl.append(h("div", { class: "empty" }, "Nobody answered."));
+  hosts.forEach((r) => {
+    const tags = (r.tags || []).map((t) => h("span", {
+      class: "tag" + (t === "duplicate IP" ? " bad" : t === "gateway" ? " gw" : t === "this WireHound" ? " me" : "") }, t));
+    const macs = (r.macs && r.macs.length ? r.macs : [null]).map((m, i) =>
+      h("div", { class: "mac" + (r.macs && r.macs.length > 1 ? " bad" : "") },
+        h("span", { class: "mono" }, m || "no MAC (other subnet)"),
+        m ? h("span", {}, (r.vendors && r.vendors[i]) || r.vendor || "unknown maker") : null));
+    listEl.append(h("div", { class: "host" },
+      h("div", { class: "top" }, h("b", { class: "mono" }, r.ip), ...tags,
+        h("span", { class: "rtt" }, r.rtt != null ? `${r.rtt} ms` : "no ping")),
+      ...macs,
+      r.name ? h("div", { class: "hname" }, r.name) : null));
+  });
+}
+
+function Sweep() {
+  const subnet = textInput({ placeholder: "this port's subnet" });
+  const hint = h("div", { class: "note" }, "Leave empty to sweep the subnet the test port is on. Up to a /22 (1024 addresses).");
+  api("/api/sweep/default").then((d) => {
+    if (d.subnet) subnet.placeholder = `${d.subnet} (this port)`;
+    else hint.textContent = d.error || hint.textContent;
+  }).catch(() => {});
+  const st = { names: true };
+  const namesSeg = h("div", { class: "seg" });
+  const drawSeg = () => {
+    namesSeg.innerHTML = "";
+    [[true, "Look up names"], [false, "IP + MAC only (faster)"]].forEach(([v, l]) =>
+      namesSeg.append(h("button", { class: st.names === v ? "on" : "", onclick: () => { st.names = v; drawSeg(); } }, l)));
+  };
+  drawSeg();
+  const btn = h("button", { class: "btn" }, "Start sweep");
+  const stats = h("div", { class: "stats" });
+  const bar = h("div", { hidden: true });
+  const list = h("div", { class: "hosts" });
+  const when = h("div", { class: "note" });
+  let jobId = null;
+  const draw = (job) => {
+    renderSweep(job, stats, bar, list);
+    when.textContent = job && job.started ? `${job.summary.network || ""} · ${fmtTime(job.started)}` : "";
+  };
+  btn.onclick = async () => {
+    kbd.hide();
+    if (btn.classList.contains("stop")) { api(`/api/jobs/${jobId}/cancel`, { method: "POST" }); return; }
+    try {
+      jobId = (await api("/api/sweep", { body: { subnet: subnet.value.trim(), names: st.names } })).job_id;
+      watchJob(jobId, (job) => {
+        draw(job);
+        const run = job.status === "running";
+        btn.textContent = run ? "Stop" : "Sweep again";
+        btn.classList.toggle("stop", run);
+        if (job.status === "error") toast(job.error);
+      });
+    } catch (e) { toast(e.message); }
+  };
+  draw(null);
+  // show the last sweep until a new one starts
+  api("/api/results?limit=30").then((rows) => {
+    const last = rows.find((r) => r.kind === "sweep");
+    if (last && !jobId) api(`/api/results/${last.file}`).then((j) => !jobId && draw(j));
+  }).catch(() => {});
+  // which MAC maker list is in use, and a button to download the current one
+  const ouiText = h("span", {}, "Maker list: …");
+  const ouiBtn = h("button", { class: "linkbtn" }, "Update maker list");
+  const showOui = (d) => (ouiText.textContent = `Maker list: ${d.source}${d.makers ? ` · ${d.makers.toLocaleString()} makers` : ""}. `);
+  api("/api/sweep/oui").then(showOui).catch(() => {});
+  ouiBtn.onclick = async () => {
+    ouiBtn.disabled = true; ouiBtn.textContent = "Downloading…";
+    try { showOui(await api("/api/sweep/oui", { method: "POST" })); toast("Maker list updated. Sweep again to use it."); }
+    catch (e) { toast(e.message); }
+    ouiBtn.disabled = false; ouiBtn.textContent = "Update maker list";
+  };
+  return [header("Ping Sweep"), h("label", { class: "f" }, "Subnet"), subnet, hint, namesSeg,
+    h("div", { style: "height:10px" }), btn, stats, bar, when, list,
+    h("div", { class: "note" }, ouiText, ouiBtn)];
+}
+
 // ---------- Results
 function Results() {
   const list = h("div", {}, h("div", { class: "empty" }, "Loading…"));
@@ -536,6 +633,11 @@ function Result(file) {
   const out = h("div");
   api(`/api/results/${file}`).then((job) => {
     if (job.kind === "autotest") renderAutotest(job, out);
+    else if (job.kind === "sweep") {
+      const st = h("div", { class: "stats" }), bar = h("div", { hidden: true }), list = h("div", { class: "hosts" });
+      out.append(h("div", { class: "note" }, `${job.summary.network || ""} · ${fmtTime(job.started)}`), st, bar, list);
+      renderSweep(job, st, bar, list);
+    }
     else { out.append(h("div", { class: "note" }, fmtTime(job.started)), stepList(job.steps)); }
   }).catch((e) => toast(e.message));
   return [header("Result", "#/results"), out];
@@ -626,7 +728,7 @@ function Power() {
 
 // ------------------------------------------------------------------ router
 const ROUTES = { "": Home, autotest: AutoTest, ping: Ping, iperf: IPerf, cable: Cable, blink: Blink,
-  results: Results, result: Result, settings: Settings, power: Power };
+  results: Results, result: Result, settings: Settings, power: Power, sweep: Sweep };
 
 function route() {
   stopPolling();

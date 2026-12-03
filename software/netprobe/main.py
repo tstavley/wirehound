@@ -13,14 +13,14 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import __version__, autotest, config, jobs, mock, power, thermal
-from .checks import ipconf, link, reach, tools, wiremap
+from .checks import ipconf, link, reach, sweep, tools, wiremap
 from .sysrun import MOCK, run
 
 app = FastAPI(title="NetProbe", version=__version__)
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 
 # Jobs that take over the test port - only one at a time.
-EXCLUSIVE = ("autotest", "cable", "blink", "iperf")
+EXCLUSIVE = ("autotest", "cable", "blink", "iperf", "sweep")
 
 
 def _guard():
@@ -156,6 +156,47 @@ def start_blink(payload: dict = Body(default={})):
     job = jobs.start("blink", lambda j: _single(j, "Blink port", lambda: tools.blink(j, iface, seconds, mode, gw)),
                      params={"seconds": seconds, "mode": mode})
     return {"job_id": job.id}
+
+
+@app.post("/api/sweep")
+def start_sweep(payload: dict = Body(default={})):
+    """Ping sweep + MAC collector. subnet: e.g. 192.168.1.0/24; empty = the test port's own subnet."""
+    _guard()
+    iface = config.load()["interface"]
+    cidr = str(payload.get("subnet") or "").strip() or None
+    names = bool(payload.get("names", True))
+    try:
+        net, _ = sweep.target(iface, cidr)          # check it now, so a bad subnet is a clear 400
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    job = jobs.start("sweep", lambda j: _single(j, "Ping sweep", lambda: sweep.sweep(j, iface, cidr, names)),
+                     params={"subnet": str(net), "names": names}, save=True)
+    return {"job_id": job.id}
+
+
+@app.get("/api/sweep/default")
+def sweep_default():
+    """The subnet a sweep would use right now (shown in the box before you start)."""
+    try:
+        net, our_ip = sweep.target(config.load()["interface"])
+        return {"subnet": str(net), "ip": str(our_ip) if our_ip else None}
+    except ValueError as e:
+        return {"subnet": None, "error": str(e)}
+
+
+@app.get("/api/sweep/oui")
+def sweep_oui():
+    """Which MAC maker list the sweep uses."""
+    return sweep.oui_info()
+
+
+@app.post("/api/sweep/oui")
+def sweep_oui_update():
+    """Download the current IEEE maker list (needs internet)."""
+    try:
+        return sweep.update_oui()
+    except Exception as e:
+        raise HTTPException(502, f"Couldn't download the maker list: {e}")
 
 
 # ------------------------------------------------------------------ jobs & results

@@ -26,7 +26,7 @@ apt-get update
 apt-get install -y \
   python3-fastapi python3-uvicorn python3-dnspython python3-scapy \
   lldpd ethtool iperf3 iputils-ping iproute2 curl wlr-randr \
-  python3-smbus i2c-tools raspi-utils
+  python3-smbus i2c-tools raspi-utils ieee-data
 
 echo "== 2/6 App files -> $DEST"
 mkdir -p "$DEST"

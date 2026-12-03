@@ -27,6 +27,7 @@ instrument, and has no connection to any test-equipment maker.
 | **Ping / TCP** | Continuous ping or TCP-connect timing with loss / min / avg / max |
 | **iPerf** | Upload and download throughput against an `iperf3 -s` server |
 | **Cable Test** | Wiremap with the remote (opens, shorts, crossed and split pairs), or the NIC's own cable diagnostics where supported |
+| **Ping Sweep** | Finds every device on the subnet (ARP + ping) and pairs each IP with its MAC address, maker and hostname. Flags duplicate IPs (an IP conflict) and MACs holding several IPs. The maker list updates from the IEEE with one tap |
 | **Blink Port** | Makes the switch port's LED blink so you can find it in a rack (speed change, link flap or traffic) |
 | **Results** | Every test saved as JSON |
 
@@ -62,7 +63,7 @@ http://127.0.0.1:8080.
 ## Status
 
 - The software, screensaver and case are in daily use on a Pi 4B with the Waveshare 4.3" DSI.
-  AutoTest, Ping/TCP, iPerf and Blink Port are tested against UniFi switches, and against a
+  AutoTest, Ping/TCP, iPerf, Blink Port and Ping Sweep are tested against UniFi switches, and against a
   Cisco switch in a working production network.
 - **The wiremap boards are not yet tested in hardware.** The PCB design passes DRC, but treat
   Rev 1 as a first spin.

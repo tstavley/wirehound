@@ -153,3 +153,23 @@ input.in.focus, textarea.in.focus { border-color: var(--accent); outline: 2px so
   background:
     repeating-linear-gradient(to bottom, rgba(255,255,255,0.035) 0 1px, transparent 1px 3px),
     radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.6) 100%); }
+
+/* ---------- ping sweep */
+.pbar { height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; margin: 6px 0 0; }
+.pbar i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.stats div.bad { border-color: var(--fail); } .stats div.bad b { color: #ff9b9b; }
+.hosts { display: grid; gap: 6px; }
+.host { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+.host .top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.host .top b { font-size: 15px; }
+.host .rtt { margin-left: auto; color: var(--dim); font-variant-numeric: tabular-nums; }
+.host .mac { display: flex; gap: 8px; color: var(--dim); margin-top: 3px; flex-wrap: wrap; }
+.host .mac .mono { color: var(--text); }
+.host .mac.bad .mono { color: #ff9b9b; }
+.host .hname { color: var(--dim); margin-top: 2px; font-size: 12px; }
+.mono { font-family: ui-monospace, "DejaVu Sans Mono", Consolas, monospace; }
+.tag { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: var(--panel2); color: var(--dim); }
+.tag.bad { background: color-mix(in srgb, var(--fail) 30%, transparent); color: #ffc9c9; }
+.tag.gw { background: color-mix(in srgb, var(--accent) 30%, transparent); color: #cfe3ff; }
+.tag.me { background: color-mix(in srgb, var(--pass) 25%, transparent); color: #b6f5cd; }
+.linkbtn { background: none; border: 0; padding: 4px 0; color: var(--accent); font: inherit; text-decoration: underline; }

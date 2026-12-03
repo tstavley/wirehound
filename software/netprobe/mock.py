@@ -139,3 +139,57 @@ def wiremap_pairs(far=None, remote=(1000, 1500, 2200, 3300, 4700, 6800, 10000, 1
                 r = remote[far[i]] + remote[far[j]] + 2 * 0.6     # + cable
                 out[(i, j)] = r * (1 + random.uniform(-noise, noise))
     return out
+
+
+# --- ping sweep: a small office LAN, including an IP conflict and a router with two IPs
+_SWEEP = [
+    (1, "f0:9f:c2:11:22:01", "Ubiquiti Inc", 0.4, "gateway.lan", ["gateway"]),
+    (2, "00:1b:0c:aa:10:02", "Cisco Systems, Inc", 1.1, "sw-core.lan", []),
+    (3, "f0:9f:c2:11:22:01", "Ubiquiti Inc", 0.5, None, []),
+    (10, "00:11:32:5e:9a:10", "Synology Incorporated", 0.8, "nas.lan", []),
+    (21, "3c:22:fb:10:20:21", "Apple, Inc.", None, "office-mac.lan", []),
+    (22, "6a:3f:91:0c:77:22", "Private (randomised) MAC", 14.2, None, []),
+    (35, "00:1e:c9:44:35:35", "Dell Inc.", None, "desk-pc-07.lan", []),
+    (40, "00:04:f2:01:40:40", "Polycom", 2.3, "sip-phone-40.lan", []),
+    (41, "00:04:f2:01:40:41", "Polycom", 2.1, "sip-phone-41.lan", []),
+    (57, "dc:a6:32:12:34:56", "Raspberry Pi Trading Ltd", None, None, ["this WireHound"]),
+    (80, "ac:de:48:00:11:80", "HP Inc.", 3.0, "printer-2f.lan", []),
+    (80, "b8:27:eb:99:00:80", "Raspberry Pi Foundation", 3.4, None, []),
+    (120, "00:0c:29:7f:01:20", "VMware, Inc.", 0.9, "lab-vm.lan", []),
+]
+
+
+def sweep(job, net):
+    base = ".".join(str(net.network_address).split(".")[:3]) + "."
+    job.summary.update(network=str(net), done=0, total=net.num_addresses - 2)
+    job.line(f"ARP sweep of {net} on eth0 ... (demo)")
+    rows = {}
+    for last, mac, ven, rtt, name, tags in _SWEEP:
+        ip = base + str(last)
+        r = rows.setdefault(ip, {"ip": ip, "macs": [], "vendors": [], "rtt": rtt, "name": name, "tags": list(tags)})
+        r["macs"].append(mac)
+        r["vendors"].append(ven)
+    for r in rows.values():
+        r["mac"], r["vendor"] = r["macs"][0], r["vendors"][0]
+        if len(r["macs"]) > 1:
+            r["tags"].append("duplicate IP")
+    by_mac = {}
+    for r in rows.values():
+        by_mac.setdefault(r["mac"], []).append(r["ip"])
+    for ips in by_mac.values():
+        if len(ips) > 1:
+            for ip in ips:
+                rows[ip]["tags"].append(f"{len(ips)} IPs on this MAC")
+    hosts = sorted(rows.values(), key=lambda r: int(r["ip"].split(".")[-1]))
+    for i in range(1, 9):                                 # fill in gradually so the UI shows progress
+        if job.cancel.is_set():
+            break
+        time.sleep(0.4)
+        job.summary["done"] = min(job.summary["total"], i * job.summary["total"] // 8)
+        job.summary["hosts"] = hosts[: i * len(hosts) // 8]
+    job.summary["hosts"] = hosts
+    dups = [r["ip"] for r in hosts if "duplicate IP" in r["tags"]]
+    job.summary.update(found=len(hosts), with_mac=len(hosts), duplicates=dups, seconds=3.2)
+    job.line(f"Found {len(hosts)} devices (demo)")
+    return result("warn", f"{len(hosts)} devices on {net}, {len(dups)} duplicate IP",
+                  Network=str(net), Devices=len(hosts), **{"Duplicate IPs": ", ".join(dups)})
