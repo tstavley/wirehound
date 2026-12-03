@@ -173,3 +173,5 @@ input.in.focus, textarea.in.focus { border-color: var(--accent); outline: 2px so
 .tag.gw { background: color-mix(in srgb, var(--accent) 30%, transparent); color: #cfe3ff; }
 .tag.me { background: color-mix(in srgb, var(--pass) 25%, transparent); color: #b6f5cd; }
 .linkbtn { background: none; border: 0; padding: 4px 0; color: var(--accent); font: inherit; text-decoration: underline; }
+.export { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+.export .btn { flex: 1 1 0; width: auto; min-width: 0; padding: 10px 6px; font-size: 14px; line-height: 1.2; text-align: center; text-decoration: none; white-space: normal; overflow-wrap: anywhere; }

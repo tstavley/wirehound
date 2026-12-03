@@ -9,10 +9,10 @@ import threading
 import time
 
 from fastapi import Body, FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import __version__, autotest, config, jobs, mock, power, thermal
+from . import __version__, autotest, config, export, jobs, mailer, mock, power, thermal
 from .checks import ipconf, link, reach, sweep, tools, wiremap
 from .sysrun import MOCK, run
 
@@ -228,6 +228,88 @@ def get_result(name: str):
         return jobs.load_result(name)
     except (OSError, ValueError):
         raise HTTPException(404, "No such result")
+
+
+# ------------------------------------------------------------------ export (sweep results)
+def _sweep_result(name):
+    try:
+        job = jobs.load_result(name)
+    except (OSError, ValueError):
+        raise HTTPException(404, "No such result")
+    if job.get("kind") != "sweep":
+        raise HTTPException(400, "Only ping sweeps can be exported to CSV")
+    return job
+
+
+@app.get("/api/results/{name}/csv")
+def result_csv(name: str):
+    job = _sweep_result(name)
+    return Response(export.sweep_csv(job).encode("utf-8-sig"), media_type="text/csv",
+                    headers={"Content-Disposition": f'attachment; filename="{export.csv_name(job)}"'})
+
+
+@app.get("/api/usb")
+def usb_list():
+    return export.usb_drives()
+
+
+@app.post("/api/results/{name}/usb")
+def result_to_usb(name: str):
+    try:
+        return export.save_to_usb(_sweep_result(name))
+    except (OSError, ValueError) as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/results/{name}/email")
+def result_email(name: str, payload: dict = Body(default={})):
+    job = _sweep_result(name)
+    s = job.get("summary", {})
+    hosts = s.get("hosts", [])
+    when = time.strftime("%d %b %Y %H:%M", time.localtime(job.get("started") or time.time()))
+    dups = s.get("duplicates") or []
+    body = "\n".join([
+        f"WireHound ping sweep of {s.get('network', '?')} on {when}",
+        "",
+        f"Devices found:   {len(hosts)}",
+        f"With a MAC:      {sum(1 for r in hosts if r.get('mac'))}",
+        f"Duplicate IPs:   {', '.join(dups) if dups else 'none'}",
+        f"Sweep took:      {s.get('seconds', '?')} s",
+        "",
+        "The full list (IP, MAC, maker, ping, hostname) is attached as a CSV file.",
+        "",
+        f"-- sent by {socket.gethostname()}",
+    ])
+    try:
+        to = mailer.send(f"WireHound sweep: {len(hosts)} devices on {s.get('network', '?')} ({when})", body,
+                         [(export.csv_name(job), export.sweep_csv(job), "text/csv")], payload.get("to"))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True, "to": to}
+
+
+# ------------------------------------------------------------------ email settings
+@app.get("/api/email")
+def email_get():
+    return mailer.public()                      # never includes the password
+
+
+@app.put("/api/email")
+def email_put(payload: dict = Body(...)):
+    try:
+        return mailer.save(payload)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/email/test")
+def email_test():
+    try:
+        to = mailer.send("WireHound test email", f"Email from {socket.gethostname()} works.\n"
+                         "Sweep results will arrive like this, with the CSV attached.")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True, "to": to}
 
 
 # ------------------------------------------------------------------ power

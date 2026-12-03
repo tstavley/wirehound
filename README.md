@@ -28,6 +28,7 @@ instrument, and has no connection to any test-equipment maker.
 | **iPerf** | Upload and download throughput against an `iperf3 -s` server |
 | **Cable Test** | Wiremap with the remote (opens, shorts, crossed and split pairs), or the NIC's own cable diagnostics where supported |
 | **Ping Sweep** | Finds every device on the subnet (ARP + ping) and pairs each IP with its MAC address, maker and hostname. Flags duplicate IPs (an IP conflict) and MACs holding several IPs. The maker list updates from the IEEE with one tap |
+| **Export** | Any sweep can be emailed as a CSV attachment (your own SMTP account, e.g. Gmail with an App Password), saved to a USB stick plugged into the Pi, or downloaded from a laptop browser |
 | **Blink Port** | Makes the switch port's LED blink so you can find it in a rack (speed change, link flap or traffic) |
 | **Results** | Every test saved as JSON |
 

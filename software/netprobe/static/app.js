@@ -96,6 +96,8 @@ const kbd = {
     k.append(h("div", { class: "kr" },
       h("button", { class: "wide", onpointerdown: (e) => { e.preventDefault(); this.type("/"); } }, "/"),
       h("button", { class: "wide", onpointerdown: (e) => { e.preventDefault(); this.type(","); } }, ","),
+      h("button", { class: "wide", onpointerdown: (e) => { e.preventDefault(); this.type("@"); } }, "@"),
+      h("button", { class: "wide", onpointerdown: (e) => { e.preventDefault(); this.type("."); } }, "."),
       h("button", { class: "wide", onpointerdown: (e) => { e.preventDefault(); this.type(" "); } }, "space"),
       h("button", { class: "wide", onpointerdown: (e) => { e.preventDefault(); this.type("\n"); } }, "↵"),
       h("button", { class: "wide", onpointerdown: (e) => { e.preventDefault(); this.back(); } }, "⌫"),
@@ -551,6 +553,32 @@ function renderSweep(job, statsEl, barEl, listEl) {
   });
 }
 
+/** Email / USB / download buttons for a finished sweep (saved as sweep-<id>.json). */
+function sweepExport(job) {
+  const file = `sweep-${job.id}.json`;
+  const row = h("div", { class: "export" });
+  const email = h("button", { class: "btn ghost" }, "Email CSV");
+  email.onclick = async () => {
+    email.disabled = true; email.textContent = "Sending…";
+    try { const r = await api(`/api/results/${file}/email`, { method: "POST" }); toast(`Sent to ${r.to}`); }
+    catch (e) { toast(e.message); }
+    email.disabled = false; email.textContent = "Email CSV";
+  };
+  const usb = h("button", { class: "btn ghost" }, "Save to USB");
+  usb.onclick = async () => {
+    usb.disabled = true;
+    try { const r = await api(`/api/results/${file}/usb`, { method: "POST" }); toast(`Saved ${r.file} to ${r.label}`); }
+    catch (e) { toast(e.message); }
+    usb.disabled = false;
+  };
+  api("/api/usb").then((d) => { if (d.length) usb.textContent = `Save to USB (${d[0].label})`; }).catch(() => {});
+  row.append(email, usb);
+  // a browser download only makes sense on a laptop, not on the Pi's own screen
+  if (!["127.0.0.1", "localhost"].includes(location.hostname))
+    row.append(h("a", { class: "btn ghost", href: `/api/results/${file}/csv`, download: "" }, "Download CSV"));
+  return row;
+}
+
 function Sweep() {
   const subnet = textInput({ placeholder: "this port's subnet" });
   const hint = h("div", { class: "note" }, "Leave empty to sweep the subnet the test port is on. Up to a /22 (1024 addresses).");
@@ -572,8 +600,11 @@ function Sweep() {
   const list = h("div", { class: "hosts" });
   const when = h("div", { class: "note" });
   let jobId = null;
+  const expBox = h("div");
   const draw = (job) => {
     renderSweep(job, stats, bar, list);
+    expBox.innerHTML = "";
+    if (job && job.status !== "running" && (job.summary.hosts || []).length) expBox.append(sweepExport(job));
     when.textContent = job && job.started ? `${job.summary.network || ""} · ${fmtTime(job.started)}` : "";
   };
   btn.onclick = async () => {
@@ -608,7 +639,7 @@ function Sweep() {
     ouiBtn.disabled = false; ouiBtn.textContent = "Update maker list";
   };
   return [header("Ping Sweep"), h("label", { class: "f" }, "Subnet"), subnet, hint, namesSeg,
-    h("div", { style: "height:10px" }), btn, stats, bar, when, list,
+    h("div", { style: "height:10px" }), btn, stats, bar, expBox, when, list,
     h("div", { class: "note" }, ouiText, ouiBtn)];
 }
 
@@ -635,7 +666,7 @@ function Result(file) {
     if (job.kind === "autotest") renderAutotest(job, out);
     else if (job.kind === "sweep") {
       const st = h("div", { class: "stats" }), bar = h("div", { hidden: true }), list = h("div", { class: "hosts" });
-      out.append(h("div", { class: "note" }, `${job.summary.network || ""} · ${fmtTime(job.started)}`), st, bar, list);
+      out.append(h("div", { class: "note" }, `${job.summary.network || ""} · ${fmtTime(job.started)}`), st, sweepExport(job), bar, list);
       renderSweep(job, st, bar, list);
     }
     else { out.append(h("div", { class: "note" }, fmtTime(job.started)), stepList(job.steps)); }
@@ -688,7 +719,54 @@ function Settings() {
       L("Screen saver after"), f.saver, preview,
       h("div", { style: "height:14px" }), save);
   }).catch((e) => toast(e.message));
-  return [header("Settings"), form];
+  return [header("Settings"), form, emailSettings()];
+}
+
+/** Settings → Email: where sweep CSVs are sent from and to. The password is write-only. */
+function emailSettings() {
+  const box = h("div", { class: "card", style: "margin-top:18px" }, h("div", { class: "empty" }, "Loading…"));
+  api("/api/email").then((c) => {
+    const f = {
+      to: textInput({ value: c.to_addr, placeholder: "where results go, e.g. you@example.com" }),
+      user: textInput({ value: c.username, placeholder: "the account that sends, e.g. you@gmail.com" }),
+      pass: textInput({ type: "password", placeholder: c.has_password ? "saved - leave empty to keep" : "App Password" }),
+      server: textInput({ value: c.server }),
+      port: textInput({ value: c.port }),
+      sec: h("select", { class: "in" }, [["starttls", "STARTTLS (587)"], ["ssl", "SSL (465)"], ["none", "None"]]
+        .map(([v, l]) => h("option", { value: v, selected: c.security === v }, l))),
+    };
+    const status = h("div", { class: "note" }, c.configured ? "Email is set up." : "Not set up yet.");
+    const body = () => ({ to_addr: f.to.value.trim(), username: f.user.value.trim(), from_addr: f.user.value.trim(),
+      password: f.pass.value, server: f.server.value.trim(), port: parseInt(f.port.value) || 587, security: f.sec.value });
+    const save = h("button", { class: "btn" }, "Save email");
+    save.onclick = async () => {
+      kbd.hide();
+      try {
+        const r = await api("/api/email", { method: "PUT", body: body() });
+        f.pass.value = ""; f.pass.placeholder = r.has_password ? "saved - leave empty to keep" : "App Password";
+        status.textContent = r.configured ? "Saved. Email is set up." : "Saved, but something is still missing.";
+      } catch (e) { toast(e.message); }
+    };
+    const test = h("button", { class: "btn ghost", style: "margin-top:8px" }, "Send test email");
+    test.onclick = async () => {
+      kbd.hide(); test.disabled = true; test.textContent = "Sending…";
+      try {
+        if (f.pass.value || !c.configured) await api("/api/email", { method: "PUT", body: body() });
+        const r = await api("/api/email/test", { method: "POST" });
+        toast(`Test email sent to ${r.to}`);
+      } catch (e) { toast(e.message); }
+      test.disabled = false; test.textContent = "Send test email";
+    };
+    const L = (t) => h("label", { class: "f" }, t);
+    box.innerHTML = "";
+    box.append(h("b", {}, "Email (for sending sweep results)"),
+      h("div", { class: "note" }, "Gmail: turn on 2-Step Verification, then create an App Password at " +
+        "myaccount.google.com/apppasswords and use it below (not your normal password)."),
+      L("Send results to"), f.to, L("Your email account"), f.user, L("App Password"), f.pass,
+      h("div", { class: "row" }, h("div", {}, L("Mail server"), f.server), h("div", {}, L("Port"), f.port)),
+      L("Security"), f.sec, status, h("div", { style: "height:8px" }), save, test);
+  }).catch((e) => { box.innerHTML = ""; box.append(h("div", { class: "note" }, e.message)); });
+  return box;
 }
 
 // ---------- Power
