@@ -17,7 +17,7 @@ instrument, and has no connection to any test-equipment maker.
 
 | Case front (shown without the screen) | Wiremap board (assembled by PCBWay) |
 |---|---|
-| ![Case front, screen not fitted](case/v4_integrated/preview/front.png) | ![Wiremap PCB render](hardware/wiremap/pcb/Rev%201/renders/netprobe_wiremap_iso.png) |
+| ![Case front, screen not fitted](case/v4_integrated/preview/front.png) | ![Wiremap board, assembled by PCBWay](hardware/wiremap/pcb/Rev%201/photos/wiremap_lines.jpg) |
 
 ## What it does
 
@@ -72,8 +72,9 @@ http://127.0.0.1:8080.
 - The software, screensaver and case are in daily use on a Pi 4B with the Waveshare 4.3" DSI.
   AutoTest, Ping/TCP, iPerf, Blink Port and Ping Sweep are tested against UniFi switches, and against a
   Cisco switch in a working production network.
-- **The wiremap boards are not yet tested in hardware.** The PCB design passes DRC, but treat
-  Rev 1 as a first spin.
+- **The wiremap boards are not yet tested in hardware.** PCBWay has made and assembled the Rev 1
+  boards ([photos](hardware/wiremap/README.md#the-real-boards-rev-1-made-and-assembled-by-pcbway)).
+  The PCB design passes DRC, but treat Rev 1 as a first spin.
 - LLDP/CDP parsing is also unit-tested against Cisco-style samples (`software/tests/`).
 - Internally the code and services are still called `netprobe` (the project's working name).
 

@@ -65,6 +65,20 @@ software/
    it may switch emulation back on. Set `mouseEmulation="no"` again in `~/.config/labwc/rc.xml`
    (or re-run the installer), then reboot.
 
+### Official Raspberry Pi 5" Touch Display 2 (WireHoundV2)
+
+On a Pi 4B the 5" Touch Display 2 needs no `config.txt` line: plug it into the **DISPLAY** port
+and Raspberry Pi OS finds it. It is portrait (720x1280) to begin with, so skip step 5.
+The installer recognises this screen and also:
+
+- installs Chromium (the Trixie images don't include it),
+- scales the kiosk 1.44x so it looks the same size as on the 4.3",
+- opens desktop icons with **one tap** (a finger double-tap doesn't register on the desktop),
+- hides the desktop's tooltips (the icon's name otherwise stays stuck on top of the kiosk),
+- adds a WireHound button to the taskbar.
+
+None of this runs with the Waveshare 4.3" screen.
+
 To update later: copy the new folder to the boot partition again and re-run the
 installer. Settings and results are kept.
 

@@ -16,6 +16,21 @@ signal-level tests, not DC).
 | ![Adapter open](enclosure/renders/adapter_open.png) | ![Remote open](enclosure/renders/remote_open.png) |
 | Adapter in its box | Remote in its box |
 
+### The real boards (Rev 1, made and assembled by PCBWay)
+
+Photos of the first boards off the line. Both boards are built but **not yet tested** in hardware.
+
+| | |
+|---|---|
+| ![Remote, front](pcb/Rev%201/photos/remote_front.jpg) | ![Remote, back](pcb/Rev%201/photos/remote_back.jpg) |
+| Remote, front: RJ45 jack and the eight pin resistors, numbered 1–8 | Remote, back: RJ45 solder joints |
+| ![Wiremap board header](pcb/Rev%201/photos/wiremap_header.jpg) | ![Wiremap line resistors](pcb/Rev%201/photos/wiremap_lines.jpg) |
+| Wiremap board: the header to the Pi (GND, SCL, L2, L4, L6, L8 on this side) | Line resistors (2.2 k, "222" and 4.7 k, "472") and clamp diodes, beside the RJ45 jack |
+| ![Wiremap ADC](pcb/Rev%201/photos/wiremap_adc1.jpg) | ![Wiremap second ADC](pcb/Rev%201/photos/wiremap_adc2.jpg) |
+| An ADS1115 ADC with its resistors and clamp diodes | The other ADS1115 corner |
+| ![Wiremap corner](pcb/Rev%201/photos/wiremap_corner.jpg) | |
+| ADS1115, capacitors and a mounting hole | |
+
 Model: [enclosure/wiremap_hw.scad](enclosure/wiremap_hw.scad) (OpenSCAD). Printable enclosures in `enclosure/stl/`:
 
 | File | Size | Print |
